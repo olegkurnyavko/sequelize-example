@@ -45,16 +45,8 @@ const Department = sequelize.define(
 
     try {
 
-        // Получим все записи
-        const dataArray = await Department.findAll();
-        const dataArray2 = await Department.findAll({ attributes: ['departmentName'] });
-        console.log(dataArray);
-        console.log(dataArray2);
-
-        // Получим одну запись
-        const data = await Department.findByPk(2);
-        console.log(data);
-        console.log(data.city);
+        // Обновим данные в модель
+        await Department.update({ departmentName: 'Sales Office' }, { where: { id: 2 } })
 
         console.log('Запросы выполнены');
         
