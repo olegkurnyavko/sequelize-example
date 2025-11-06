@@ -16,13 +16,15 @@ const sequelize = new Sequelize(
 // Создадим модель Department
 const Department = sequelize.define(
     "Department", {
-    department_name: DataTypes.STRING,
+    departmentName: DataTypes.STRING,
     city: DataTypes.STRING,
 }, {
     tableName: 'departments',
     timestamps: true,
     underscored: false,// выбирает стиль имен для автоматически формируемых полей - snakeCase/camelCase, по умолчанию: false, т.е. camelCase
 });
+
+// Замечание. Модель - это аналог класса, но не класс; data - это объект; поля - это свойства
 
 
 (async () => {
@@ -41,21 +43,22 @@ const Department = sequelize.define(
         console.error('Cинхронизация завершилась неудачей ...', err.message);
     }
 
+    try {
+
+        // Добавим данные в модель
+        await Department.create({ departmentName: 'Разработка', city: 'Омск' })
+        await Department.create({ departmentName: 'Продажи',    city: 'Москва' })
+        await Department.create({ departmentName: 'Маркетинг',  city: 'СПб' })
+        await Department.create({ departmentName: 'HR',         city: 'New York' })
+        
+        console.log('Запросы выполнены');
+        
+    } catch (error) {
+        
+        console.error('Запросы не выполнены ....', err.message);
+    }
+
 })();
 
-// Замечание. Когда имеем две или более асинхронных операции, использование async/await становится особенно
-// целесообразным. Без этой конструкции пришлось бы использовать цепочки вложенных then/catch.
-// В противном случае порядок их выполнения не гарантируется.
 
-// Т.е. вот так делать не стоит
 
-// sequelize
-//     .authenticate()
-//     .then(() => console.log('Подключение к БД MySQL выполнено...'))
-//     .catch((err) => console.error('Невозможно подключиться к БД MySQL:', err.message));
-
-// sequelize.sync({ force: true })
-//     .then(() => { console.log('База данных синхронизирована ...'); })
-//     .catch(err => { console.error('Cинхронизация завершилась неудачей ...', err.message); })
-
-// т.к. нет гарантий, что синхронизация выполнится после подключения.
