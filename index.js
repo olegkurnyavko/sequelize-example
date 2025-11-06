@@ -17,13 +17,13 @@ const sequelize = new Sequelize(
 
 
 // Протестируем подключение
-sequelize
-    .authenticate()
-    .then(()     => console.log('Подключение к БД MySQL выполнено...') )
-    .catch((err) => console.error('Невозможно подключиться к БД MySQL:', err.message));
-
-
-// Следующая строка демонстрирует асинхронный характер предыдущего запроса.
-// Данный текст будет выведен раньше, чем сообщение о подключении или ошибке подключения.
-console.log('Старт');
+// Вместо then..catch можно использовать async..await, но тогда нужна конструкция try..catch
+(async () => {
+    try {
+        await sequelize.authenticate();
+        console.log('Подключение к БД MySQL выполнено...');
+    } catch (err) {
+        console.error('Невозможно подключиться к БД MySQL:', err.message);
+    }
+})();
 
