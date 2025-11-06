@@ -45,12 +45,17 @@ const Department = sequelize.define(
 
     try {
 
-        // Добавим данные в модель
-        await Department.create({ departmentName: 'Разработка', city: 'Омск' })
-        await Department.create({ departmentName: 'Продажи',    city: 'Москва' })
-        await Department.create({ departmentName: 'Маркетинг',  city: 'СПб' })
-        await Department.create({ departmentName: 'HR',         city: 'New York' })
-        
+        // Получим все записи
+        const dataArray = await Department.findAll();
+        const dataArray2 = await Department.findAll({ attributes: ['departmentName'] });
+        console.log(dataArray);
+        console.log(dataArray2);
+
+        // Получим одну запись
+        const data = await Department.findByPk(2);
+        console.log(data);
+        console.log(data.city);
+
         console.log('Запросы выполнены');
         
     } catch (error) {
