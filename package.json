@@ -1,0 +1,21 @@
+{
+  "name": "sequelize-demo",
+  "version": "1.0.0",
+  "description": "Учебный проект",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "js",
+    "orm",
+    "nodejs",
+    "expressjs"
+  ],
+  "author": "Oleg Kurnyavko <kurnyavko@gmail.com>",
+  "license": "ISC",
+  "dependencies": {
+    "mysql2": "^3.15.3",
+    "sequelize": "^6.37.7"
+  }
+}
