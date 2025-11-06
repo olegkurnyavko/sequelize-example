@@ -24,7 +24,25 @@ const Department = sequelize.define(
     underscored: false,// выбирает стиль имен для автоматически формируемых полей - snakeCase/camelCase, по умолчанию: false, т.е. camelCase
 });
 
-// Замечание. Модель - это аналог класса, но не класс; data - это объект; поля - это свойства
+// Создадим модель User
+const User = sequelize.define(
+    "User", {
+    name: DataTypes.STRING,
+    email: DataTypes.STRING,
+    departmentId: {
+        type: DataTypes.INTEGER,
+        references: {
+            model: Department,
+            key: 'id',
+        },
+        onDelete: 'CASCADE', 
+        onUpdate: 'CASCADE',
+    }
+}, {
+    tableName: 'users',
+    timestamps: true,
+    underscored: false,
+});
 
 
 (async () => {
@@ -37,16 +55,25 @@ const Department = sequelize.define(
     }
 
     try {
-        await sequelize.sync({ alter: true });
-        console.log('База данных синхронизирована ...');
+
+        await sequelize.sync({ force: true });
+        console.log('База данных синхронизирована...');
+
     } catch (err) {
-        console.error('Cинхронизация завершилась неудачей ...', err.message);
+        console.error('Синхронизация завершилась неудачей ....', err.message); 
     }
 
     try {
 
-        // Удалим данные из модели
-        await Department.destroy({where: {id: 4 }});
+        await Department.create({ departmentName: 'Разработка', city: 'Омск' });
+        await Department.create({ departmentName: 'Продажи',    city: 'Москва' });
+        await Department.create({ departmentName: 'Маркетинг',  city: 'СПб' });
+        await Department.create({ departmentName: 'HR',         city: 'New York' });
+ 
+        await User.create({ name: 'John Doe', email: 'john@domain.com', departmentId: 2 });
+        await User.create({ name: 'Jane Doe', email: 'jane@domain.com', departmentId: 3 });
+        await User.create({ name: 'Ann Smith', email: 'ann@domain.com', departmentId: 1 });
+        await User.create({ name: 'Tom Smith', email: 'tom@domain.com', departmentId: 4 });
 
         console.log('Запросы выполнены');
         
