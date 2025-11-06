@@ -45,8 +45,8 @@ const Department = sequelize.define(
 
     try {
 
-        // Обновим данные в модель
-        await Department.update({ departmentName: 'Sales Office' }, { where: { id: 2 } })
+        // Удалим данные из модели
+        await Department.destroy({where: {id: 4 }});
 
         console.log('Запросы выполнены');
         
