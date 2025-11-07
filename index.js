@@ -65,16 +65,22 @@ const User = sequelize.define(
 
     try {
 
-        await Department.create({ departmentName: 'Разработка', city: 'Омск' });
-        await Department.create({ departmentName: 'Продажи',    city: 'Москва' });
-        await Department.create({ departmentName: 'Маркетинг',  city: 'СПб' });
-        await Department.create({ departmentName: 'HR',         city: 'New York' });
- 
-        await User.create({ name: 'John Doe', email: 'john@domain.com', departmentId: 2 });
-        await User.create({ name: 'Jane Doe', email: 'jane@domain.com', departmentId: 3 });
-        await User.create({ name: 'Ann Smith', email: 'ann@domain.com', departmentId: 1 });
-        await User.create({ name: 'Tom Smith', email: 'tom@domain.com', departmentId: 4 });
+        const deps = await Department.bulkCreate([
+            { departmentName: 'Разработка', city: 'Омск' },
+            { departmentName: 'Продажи',    city: 'Москва' },
+            { departmentName: 'Маркетинг',  city: 'СПб' },
+            { departmentName: 'HR',         city: 'New York' },
+        ]);
 
+        const byName = Object.fromEntries(deps.map(d => [d.departmentName, d.id]));
+
+        await User.bulkCreate([
+            { name: 'John Doe', email: 'john@domain.com', departmentId: byName['Продажи'] },
+            { name: 'Jane Doe', email: 'jane@domain.com', departmentId: byName['Маркетинг'] },
+            { name: 'Ann Smith', email: 'ann@domain.com', departmentId: byName['Разработка'] },
+            { name: 'Tom Smith', email: 'tom@domain.com', departmentId: byName['HR'] },
+        ]);
+ 
         console.log('Запросы выполнены');
         
     } catch (error) {
