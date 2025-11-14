@@ -16,35 +16,23 @@ const sequelize = new Sequelize(
 // Создадим модель User
 const User = sequelize.define(
     "User", {
-    name: DataTypes.STRING,
+        name: DataTypes.STRING,
+        email: DataTypes.STRING,
 }, {
     tableName: 'users',
     timestamps: true,
     underscored: false,
 });
 
-const Email = sequelize.define(
-    "Email", {
-        email: DataTypes.STRING
+const Department = sequelize.define(
+    "Department", {
+        departmentName: DataTypes.STRING
     }
 )
 
-// Опции в обеих ассоциациях должны обязательно совпадать
-User.hasOne(Email, {
-    foreignKey: 'UserId',
-    sourceKey: 'id',
-    as: 'aliasEmail',
-    onDelete: 'CASCADE',
-    onUpdate: 'CASCADE'
-});
 
-Email.belongsTo(User, {
-    foreignKey: 'UserId',
-    sourceKey: 'id',
-    as: 'aliasEmail',
-    onDelete: 'CASCADE',
-    onUpdate: 'CASCADE'
-});
+Department.hasMany(User);   // При необходимости здесь также можно использовать опции
+User.belongsTo(Department); // При необходимости здесь также можно использовать опции
 
 
 (async () => {
@@ -57,22 +45,43 @@ Email.belongsTo(User, {
         console.log('База данных синхронизирована...');
 
 
-        const john = await User.create({ name: 'John Doe', });
-        const jane = await User.create({ name: 'Jane Doe',    });
+        const devDep    = await Department.create({ departmentName: 'Разработка' });
+        const salesDep  = await Department.create({ departmentName: 'Продажи' });
+        const marketDep = await Department.create({ departmentName: 'Маркетинг' });
+        const hrDep     = await Department.create({ departmentName: 'HR' });
 
-        const johnEmail = await Email.create({ email: 'john@domain.com', });
+        const john      = await User.create({ name: 'John Doe',   email: 'john@domain.com' });
+        const jane      = await User.create({ name: 'Jane Doe',   email: 'jane@domain.com' });
+        const ann       = await User.create({ name: 'Ann Smith',  email: 'ann@domain.com' });
+        const tom       = await User.create({ name: 'Tom Smith', email: 'tom@domain.com'});
+        const kate      = await User.create({ name: 'Kate Black', email: 'kate@domain.com' });
         
-        await john.setAliasEmail(johnEmail);
-        await jane.createAliasEmail({ email: 'jane@domain.com', });
+        await salesDep.addUser(john);
+        await marketDep.addUser(jane);
+        await hrDep.addUser(ann);
+        await devDep.addUser(tom);
+        await devDep.addUser(kate);
 
-        const data = await User.findByPk(2, {
+
+        const userData = await User.findAll({
             attributes: [ 'id', 'name'],
-            include: [{ model: Email, as: 'aliasEmail', attributes: ['email'] }],
+            include: [{ model: Department, attributes: ['departmentName'] }],
             plane: true,
             raw: true,
         });
 
-        console.log(data);
+        const depData = await Department.findAll({
+            attributes: ['id', 'departmentName'],
+            include: [{ model: User, attributes: ['name', 'email'] }],
+            plane: true,
+            raw: true,
+        });
+
+
+        console.log(userData);
+        console.log('-----------------------------');
+        
+        console.log(depData);
         
 
         console.log('Запросы выполнены');
