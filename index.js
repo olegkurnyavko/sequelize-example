@@ -13,36 +13,24 @@ const sequelize = new Sequelize(
 );
 
 
-// Создадим модель Department
-const Department = sequelize.define(
-    "Department", {
-    departmentName: DataTypes.STRING,
-    city: DataTypes.STRING,
-}, {
-    tableName: 'departments',
-    timestamps: true,
-    underscored: false,// выбирает стиль имен для автоматически формируемых полей - snakeCase/camelCase, по умолчанию: false, т.е. camelCase
-});
-
 // Создадим модель User
 const User = sequelize.define(
     "User", {
     name: DataTypes.STRING,
-    email: DataTypes.STRING,
-    departmentId: {
-        type: DataTypes.INTEGER,
-        references: {
-            model: Department,
-            key: 'id',
-        },
-        onDelete: 'CASCADE', 
-        onUpdate: 'CASCADE',
-    }
 }, {
     tableName: 'users',
     timestamps: true,
     underscored: false,
 });
+
+const Email = sequelize.define(
+    "Email", {
+        email: DataTypes.STRING
+    }
+)
+
+User.hasOne(Email);
+Email.belongsTo(User);
 
 
 (async () => {
@@ -50,42 +38,34 @@ const User = sequelize.define(
     try {
         await sequelize.authenticate();
         console.log('Подключение к БД MySQL выполнено...');
-    } catch (err) {
-        console.error('Невозможно подключиться к БД MySQL:', err.message);
-    }
-
-    try {
 
         await sequelize.sync({ force: true });
         console.log('База данных синхронизирована...');
 
-    } catch (err) {
-        console.error('Синхронизация завершилась неудачей ....', err.message); 
-    }
 
-    try {
+        const john = await User.create({ name: 'John Doe', });
+        const jane = await User.create({ name: 'Jane Doe',    });
 
-        const deps = await Department.bulkCreate([
-            { departmentName: 'Разработка', city: 'Омск' },
-            { departmentName: 'Продажи',    city: 'Москва' },
-            { departmentName: 'Маркетинг',  city: 'СПб' },
-            { departmentName: 'HR',         city: 'New York' },
-        ]);
+        const johnEmail = await Email.create({ email: 'john@domain.com', });
+        
+        await john.setEmail(johnEmail);
+        await jane.createEmail({ email: 'jane@domain.com', });
 
-        const byName = Object.fromEntries(deps.map(d => [d.departmentName, d.id]));
+        const data = await User.findByPk(2, {
+            attributes: [ 'id', 'name'],
+            include: [{ model: Email, attributes: ['email'] }],
+            plane: true,
+            raw: true,
+        });
 
-        await User.bulkCreate([
-            { name: 'John Doe', email: 'john@domain.com', departmentId: byName['Продажи'] },
-            { name: 'Jane Doe', email: 'jane@domain.com', departmentId: byName['Маркетинг'] },
-            { name: 'Ann Smith', email: 'ann@domain.com', departmentId: byName['Разработка'] },
-            { name: 'Tom Smith', email: 'tom@domain.com', departmentId: byName['HR'] },
-        ]);
- 
+        console.log(data);
+        
+
         console.log('Запросы выполнены');
         
-    } catch (error) {
+    } catch (err) {
         
-        console.error('Запросы не выполнены ....', err.message);
+        console.error('Ошибка ....', err.message);
     }
 
 })();
