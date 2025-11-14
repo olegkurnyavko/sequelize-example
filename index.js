@@ -1,42 +1,4 @@
-const { Sequelize, DataTypes } = require('sequelize');
-
-
-// Создадим объект подключения
-const sequelize = new Sequelize(
-    '_it422zf_sequelize',
-    'root',
-    'root', {
-        host: 'localhost',
-        dialect: 'mysql',
-        logging: false,
-    }
-);
-
-
-// Создадим модель User
-const User = sequelize.define(
-    "User", {
-        name: DataTypes.STRING,
-        email: DataTypes.STRING,
-}, {
-    tableName: 'users',
-    timestamps: true,
-    underscored: false,
-});
-
-const Role = sequelize.define(
-    "Role", {
-        roleName: DataTypes.STRING
-}, {
-    tableName: 'roles',
-    timestamps: true,
-    underscored: false,
-}
-)
-
-
-User.belongsToMany(Role, { through: 'user_roles' }); // При необходимости здесь также можно использовать опции
-Role.belongsToMany(User, { through: 'user_roles' }); // При необходимости здесь также можно использовать опции
+const { sequelize, User, Role } = require('./models');
 
 
 (async () => {

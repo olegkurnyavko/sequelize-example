@@ -1,0 +1,38 @@
+Ранее тестовые данные мы добавляли непосредственно в приложении. 
+Более целесообразно использовать для этого seeders.
+---------------------------
+
+>npm i mysql2 sequelize sequelize-cli
+
+>npx sequelize-cli init
+
+>npx sequelize-cli model:generate --name User  --attributes name:string, email:string
+>npx sequelize-cli model:generate --name Role  --attributes roleName:string
+
+Вместо sequelize-cli можно использовать просто sequelize.
+После запятых между атрибутами могут быть пробелы.
+
+
+---------------------------
+Запустить приложение для синхронизации БД с моделями
+
+--------------------------
+
+Сказать, что добавить тестовые/исходные данные можно стандартным способом, 
+а можно использовать сиды
+
+---------------------------
+>npx sequelize-cli seed:generate --name initial-data-to-users
+>npx sequelize-cli seed:generate --name initial-data-to-roles
+>npx sequelize-cli seed:generate --name initial-data-to-user-roles
+
+
+Обратить внимание, что вместо initial-data-to-users, initial-data-to-roles и initial-data-to-user-roles
+можно использовать любые названия. 
+
+---------------------------
+>npx sequelize-cli db:seed:all
+>npx sequelize-cli db:seed:undo:all
+
+>npx sequelize-cli db:seed      --seed 20230926091523-demo-user.js
+>npx sequelize-cli db:seed:undo --seed 20230926091523-demo-user.js
