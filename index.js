@@ -7,20 +7,21 @@ const { sequelize, User, Role } = require('./models');
         await sequelize.authenticate();
         console.log('Подключение к БД MySQL выполнено...');
 
-        await sequelize.sync({ force: true });
+        await sequelize.sync({ alter: true });
         console.log('База данных синхронизирована...');
 
+        const adminRole = await Role.findOne({ where: { roleName: 'Администратор' } });
+        const princRole = await Role.findOne({ where: { roleName: 'Директор' }      });
+        const mngrRole = await Role.findOne({  where: { roleName: 'Менеджер' }      });
+        const emplRole = await Role.findOne({  where: { roleName: 'Сотрудник'}      });
 
-        const adminRole = await Role.create({ roleName: 'Администратор' });
-        const princRole = await Role.create({ roleName: 'Директор' });
-        const mngrRole  = await Role.create({ roleName: 'Менеджер' });
-        const emplRole  = await Role.create({ roleName: 'Сотрудник' });
+    
 
-        const john      = await User.create({ name: 'John Doe',   email: 'john@domain.com' });
-        const jane      = await User.create({ name: 'Jane Doe',   email: 'jane@domain.com' });
-        const ann       = await User.create({ name: 'Ann Smith',  email: 'ann@domain.com' });
-        const tom       = await User.create({ name: 'Tom Smith',  email: 'tom@domain.com'});
-        const kate      = await User.create({ name: 'Kate Black', email: 'kate@domain.com' });
+        const john      = await User.findOne({where: { email: 'john@domain.com' }});
+        const jane      = await User.findOne({where: { email: 'jane@domain.com' }});
+        const ann       = await User.findOne({where: { email: 'ann@domain.com'  }});
+        const tom       = await User.findOne({where: { email: 'tom@domain.com'  }});
+        const kate      = await User.findOne({where: { email: 'kate@domain.com' }});
         
 
         await john.addRole([adminRole, princRole]);
@@ -28,7 +29,6 @@ const { sequelize, User, Role } = require('./models');
         await kate.addRole(mngrRole);
         await ann.addRole(emplRole);
         await tom.addRole(emplRole);
-
 
 
         const userData = await User.findAll({
