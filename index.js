@@ -29,8 +29,22 @@ const Email = sequelize.define(
     }
 )
 
-User.hasOne(Email);
-Email.belongsTo(User);
+// Опции в обеих ассоциациях должны обязательно совпадать
+User.hasOne(Email, {
+    foreignKey: 'UserId',
+    sourceKey: 'id',
+    as: 'aliasEmail',
+    onDelete: 'CASCADE',
+    onUpdate: 'CASCADE'
+});
+
+Email.belongsTo(User, {
+    foreignKey: 'UserId',
+    sourceKey: 'id',
+    as: 'aliasEmail',
+    onDelete: 'CASCADE',
+    onUpdate: 'CASCADE'
+});
 
 
 (async () => {
@@ -48,12 +62,12 @@ Email.belongsTo(User);
 
         const johnEmail = await Email.create({ email: 'john@domain.com', });
         
-        await john.setEmail(johnEmail);
-        await jane.createEmail({ email: 'jane@domain.com', });
+        await john.setAliasEmail(johnEmail);
+        await jane.createAliasEmail({ email: 'jane@domain.com', });
 
         const data = await User.findByPk(2, {
             attributes: [ 'id', 'name'],
-            include: [{ model: Email, attributes: ['email'] }],
+            include: [{ model: Email, as: 'aliasEmail', attributes: ['email'] }],
             plane: true,
             raw: true,
         });
