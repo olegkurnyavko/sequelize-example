@@ -36,3 +36,9 @@
 
 >npx sequelize-cli db:seed      --seed 20230926091523-demo-user.js
 >npx sequelize-cli db:seed:undo --seed 20230926091523-demo-user.js
+
+---------------------------
+
+>npx sequelize-cli migration:generate --name add-data-to-users
+>npx sequelize-cli db:migrate
+>npx sequelize-cli db:migrate:undo
